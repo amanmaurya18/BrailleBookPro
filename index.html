@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrailleBook Pro — AI Text to Braille & Speech Converter</title>
+    <meta name="description" content="Convert English & Hindi text or PDF documents to Braille Unicode with speech synthesis controls, statistics, and interactive alphabet reference.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <!-- Aurora Animated Background Blobs -->
+    <div class="aurora-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar glass-card">
+        <div class="nav-brand">
+            <div class="brand-logo">
+                <i class="fa-solid fa-braille"></i>
+            </div>
+            <div class="brand-title">
+                <h1>BrailleBook <span>Pro</span></h1>
+                <p>AI Text &bull; Braille &bull; Speech</p>
+            </div>
+        </div>
+
+        <div class="nav-controls">
+            <!-- Language Selector -->
+            <div class="lang-selector">
+                <i class="fa-solid fa-globe"></i>
+                <select id="langSelect">
+                    <option value="auto">🌐 Auto Detect</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="hi">🇮🇳 Hindi (हिन्दी)</option>
+                </select>
+            </div>
+
+            <!-- Braille Reference Toggle -->
+            <button id="btnRefChart" class="btn-nav" title="Braille Reference Chart">
+                <i class="fa-solid fa-book-open"></i>
+                <span>Reference</span>
+            </button>
+
+            <!-- History Toggle -->
+            <button id="btnHistory" class="btn-nav" title="Conversion History">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>History</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggle" class="btn-icon" title="Toggle Light/Dark Theme">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Application Container -->
+    <main class="app-container">
+
+        <!-- Input & Drag-Drop Section -->
+        <section class="section-grid">
+            
+            <!-- Left Card: Input & Upload -->
+            <div class="glass-card input-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-pen-to-square"></i> Input Source</h2>
+                    <button id="btnClearInput" class="btn-text"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                </div>
+
+                <!-- Drag & Drop Zone -->
+                <div id="dropZone" class="drop-zone">
+                    <input type="file" id="fileInput" accept=".txt,.pdf,.png,.jpg,.jpeg,.webp,.bmp" hidden>
+                    <div class="drop-content">
+                        <div class="drop-icon">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <h3>Drag & Drop PDF, TXT, or Image Here</h3>
+                        <p>or click to browse your device</p>
+                        <span class="file-types">Supports .TXT, .PDF, .PNG, .JPG, .WEBP (up to 16MB)</span>
+                        <div id="fileNameBadge" class="file-badge hidden">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span id="fileNameText">document.pdf</span>
+                            <i class="fa-solid fa-xmark remove-file" id="btnRemoveFile"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider-text">OR</div>
+
+                <!-- Text Area Input -->
+                <div class="textarea-wrapper">
+                    <textarea id="textInput" placeholder="Type text or upload image / PDF document..." rows="6"></textarea>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="action-bar">
+                    <button id="btnConvert" class="btn-primary">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>Convert to Braille</span>
+                    </button>
+                    <button id="btnTranslate" class="btn-secondary" title="Translate English ↔ Hindi">
+                        <i class="fa-solid fa-language"></i>
+                        <span id="translateBtnLabel">Translate & Convert</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Card: Live Statistics & Speech Player -->
+            <div class="glass-card stats-speech-card">
+                
+                <!-- Real-time Stats Grid -->
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-chart-simple"></i> Analytics</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <i class="fa-solid fa-font stat-icon"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statChars">0</span>
+                            <span class="stat-label">Characters</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fa-solid fa-align-left stat-icon"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statWords">0</span>
+                            <span class="stat-label">Words</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fa-solid fa-bars-staggered stat-icon"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statLines">0</span>
+                            <span class="stat-label">Lines</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fa-solid fa-stopwatch stat-icon"></i>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statReadTime">0s</span>
+                            <span class="stat-label">Est. Read Time</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Speech Player Box -->
+                <div class="speech-box">
+                    <div class="card-header border-top">
+                        <h2><i class="fa-solid fa-volume-high"></i> Audio Speech Player</h2>
+                        <button id="btnDownloadAudio" class="btn-secondary btn-sm" title="Download Audio File (MP3/WAV)">
+                            <i class="fa-solid fa-file-audio"></i> Download Audio
+                        </button>
+                    </div>
+
+                    <!-- TTS Controls -->
+                    <div class="speech-controls">
+                        <button id="btnPlay" class="btn-circle play-btn" title="Play Audio">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <button id="btnPause" class="btn-circle pause-btn" title="Pause Audio" disabled>
+                            <i class="fa-solid fa-pause"></i>
+                        </button>
+                        <button id="btnStop" class="btn-circle stop-btn" title="Stop Audio" disabled>
+                            <i class="fa-solid fa-square"></i>
+                        </button>
+                    </div>
+
+                    <!-- Audio Options -->
+                    <div class="audio-settings">
+                        <div class="setting-group">
+                            <label for="speedRange"><i class="fa-solid fa-gauge-high"></i> Speed: <span id="speedVal">1.0x</span></label>
+                            <input type="range" id="speedRange" min="0.5" max="2.0" step="0.1" value="1.0">
+                        </div>
+                        <div class="setting-group">
+                            <label for="voiceSelect"><i class="fa-solid fa-user"></i> Voice</label>
+                            <select id="voiceSelect">
+                                <option value="">Default Voice</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Output Section: Braille & Original Text -->
+        <section class="output-section">
+            
+            <div class="glass-card output-card">
+                <div class="card-header">
+                    <div class="header-title">
+                        <h2><i class="fa-solid fa-braille"></i> Braille Output</h2>
+                        <span id="langBadge" class="badge">AUTO</span>
+                    </div>
+                    <div class="output-actions">
+                        <button id="btnCopyBraille" class="btn-secondary btn-sm" title="Copy Braille Unicode">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                        <button id="btnDownloadBraille" class="btn-primary btn-sm" title="Download Braille TXT">
+                            <i class="fa-solid fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Braille Display Area -->
+                <div class="braille-output-wrapper">
+                    <div id="loadingSpinner" class="spinner-overlay hidden">
+                        <div class="spinner"></div>
+                        <p>Translating to Braille...</p>
+                    </div>
+                    <div id="brailleText" class="braille-text-display">
+                        ⠓⠑⠇⠇⠕ ⠺⠕⠗⠇⠙
+                    </div>
+                </div>
+            </div>
+
+            <!-- Original Processed Text -->
+            <div class="glass-card output-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-file-lines"></i> Processed Text View</h2>
+                    <button id="btnCopyText" class="btn-secondary btn-sm">
+                        <i class="fa-solid fa-copy"></i> Copy Text
+                    </button>
+                </div>
+                <div id="originalTextView" class="original-text-display">
+                    Hello World
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Modal / Drawer: Braille Reference Chart -->
+    <div id="modalRefChart" class="modal-overlay hidden">
+        <div class="glass-card modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-book-open"></i> Braille Alphabet Reference</h2>
+                <button class="modal-close" id="btnCloseRefChart"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <!-- Filter & Tabs -->
+            <div class="ref-controls">
+                <div class="ref-tabs">
+                    <button class="tab-btn active" data-tab="en">English (Grade 1)</button>
+                    <button class="tab-btn" data-tab="hi">Hindi (Bharati Braille)</button>
+                </div>
+                <div class="ref-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="refSearchInput" placeholder="Search character (e.g. A, K, क)...">
+                </div>
+            </div>
+
+            <!-- Grid Content -->
+            <div class="modal-body">
+                <div id="refGrid" class="ref-grid">
+                    <!-- Dynamic Items loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal / Drawer: Conversion History -->
+    <div id="modalHistory" class="modal-overlay hidden">
+        <div class="glass-card modal-content">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Conversion History</h2>
+                <div class="history-actions">
+                    <button id="btnClearHistory" class="btn-text danger"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+                    <button class="modal-close" id="btnCloseHistory"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            
+            <div class="modal-body">
+                <div id="historyList" class="history-list">
+                    <!-- Dynamic History Items -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast hidden">
+        <i class="fa-solid fa-check-circle" id="toastIcon"></i>
+        <span id="toastMessage">Action completed successfully</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="static/darkmode.js"></script>
+    <script src="static/script.js"></script>
+</body>
+</html>
